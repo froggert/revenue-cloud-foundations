@@ -1,0 +1,63 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "rcf",
+  // OpenCode loads AGENTS.md by that filename. CLAUDE.md is a symlink for Claude Code
+  // and is not an OpenCode entry point. Edit AGENTS.md only.
+  "instructions": [".cursor/skills/README.md", "REVIEW.md", ".agents/adapters/opencode.md"],
+  // .agents/skills and .claude/skills are directory links to .cursor/skills and are
+  // discovered on their own. Do not add .cursor/skills here.
+
+  // Global permissions: last match wins. Agent rules append after these.
+  // Shell stays ask except for the read-only commands below.
+  "permissions": [
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "python scripts/ai/query_erd.py *", "effect": "allow" },
+    { "action": "shell", "resource": "sf org display *", "effect": "allow" },
+    { "action": "shell", "resource": "sf org list*", "effect": "allow" },
+    // validate_setup defaults auto_fix and auto_fix_robot to true, which changes the toolchain.
+    { "action": "shell", "resource": "cci task run validate_setup -o auto_fix false -o auto_fix_robot false*", "effect": "allow" },
+    { "action": "edit", "resource": "unpackaged/post_ux/*", "effect": "deny" },
+    { "action": "read", "resource": "*.env", "effect": "ask" },
+    { "action": "external_directory", "resource": "*", "effect": "ask" }
+  ],
+
+  // Policies only tighten allow/ask into deny. A later agent rule cannot reopen these.
+  // `*` is a whole-value wildcard. The rcf-guard hook is the precise check for a ref
+  // named main, preview/*, or release/*; these patterns are the hard deny.
+  "policies": [
+    { "action": "tool.use", "resource": "shell:git push * main", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push * main *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push */main", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push */main *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push *preview/*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push *release/*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push *--force*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:cci org info*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:cci flow run prepare_rlm_org*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:cci org remove*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:cci org scratch_delete*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:sf org delete*", "effect": "deny" }
+  ],
+
+  // Directories under .opencode/plugins/ are also discovered. Listing them names the
+  // project plugins in this file. rcf-guard and rcf-tools are idempotent if both paths load.
+  "plugins": ["./.opencode/plugins/rcf-guard", "./.opencode/plugins/rcf-tools"],
+
+  "mcp": {
+    "servers": {
+      // Opt-in and disabled. The gateway is not the org's My Domain host.
+      // Read .cursor/skills/mcp-integration/SKILL.md and scripts/mcp/README.md.
+      // python scripts/mcp/write_connector_config.py <sf-alias> writes a gitignored .mcp.json.
+      // Paste the org-pinned gateway URL here and set disabled to false to connect.
+      // Do not commit a consumer secret or token.
+      "revenue-cloud": {
+        "type": "remote",
+        "url": "https://api.salesforce.com/platform/mcp/v1/d/REPLACE_ME/revenue/revenue-cloud",
+        "disabled": true
+      }
+    }
+  }
+}

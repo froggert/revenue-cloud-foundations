@@ -10,11 +10,14 @@ standalone installation.
 | Path | Role |
 |------|------|
 | `.cursor/skills/<name>/` | Canonical skill content; edit here |
-| `.agents/skills/<name>` | Relative directory link to the canonical skill for Codex and compatible clients |
-| `.claude/skills/<name>` | Relative directory link to the same skill for Claude Code and compatible clients |
+| `.agents/skills/<name>` | Relative directory link to the canonical skill for Codex, OpenCode, and compatible clients |
+| `.claude/skills/<name>` | Relative directory link to the same skill for Claude Code, OpenCode, and compatible clients |
+| `.opencode/skills/<name>/` | OpenCode project skills. This repo keeps one overlay note here (`rcf-opencode-runtime`). Canonical skills stay in `.cursor/skills/` |
 
-Each link targets `../../.cursor/skills/<name>`, so the entry point and its
-supporting files stay together. There is one content copy. Read
+The `.agents/skills/<name>` and `.claude/skills/<name>` entries are directory
+links to `../../.cursor/skills/<name>`, so the entry point and its supporting
+files stay together. There is one content copy. `.opencode/skills/` is not one
+of those links. Read
 [`AGENTS.md`](../../AGENTS.md) for repository-wide rules before using a skill.
 The cross-repository manifest in `.claude/skill-manifest.yml` is separate from
 these native discovery paths.
@@ -30,8 +33,9 @@ colons, and which skill handles .docx templates. Do not change files or an org.
 ```
 
 In Codex CLI, select the skill with `$odt-authoring` or `/skills`. In Claude
-Code, invoke `/odt-authoring`. A successful answer identifies colon-separated
-ODT paths and routes template work to `document-generation`.
+Code, invoke `/odt-authoring`. In OpenCode, load the skill by its id
+(`odt-authoring`). A successful answer identifies colon-separated ODT paths
+and routes template work to `document-generation`.
 
 ### Verification coverage
 
@@ -43,15 +47,25 @@ The following checks were run on macOS for this adapter change:
 | Claude Code `2.1.69` | Native inventory found all 32 repository skills (the count when tested) once each; explicit `/odt-authoring` invocation passed |
 | Cursor Agent CLI `2026.05.01-eea359f` | Invocation could not run without authentication; discovery and duplicate handling remain unverified |
 | GitHub Copilot | No local client test; native discovery and duplicate handling remain unverified |
+| OpenCode | No local client test in the overlay change. Discovery below is from OpenCode's own docs, not a run in this repository |
 
 These results cover discovery and one read-only invocation, not every workflow
 or client version. Keep the catalog fallback below available.
 
+OpenCode v2 searches `.opencode/skills/`, `.claude/skills/`, and
+`.agents/skills/`, including the global copies of those compatibility
+directories. Its project instruction file is `AGENTS.md` (`CLAUDE.md` stays the
+Claude Code symlink). The two compatibility roots in this repo are the same
+canonical files, and `.agents/skills` is the later source when an id collides.
+The routing note is [opencode.md](../../.agents/adapters/opencode.md). A client
+run of OpenCode against this repo is still outstanding.
+
 Official references describe the respective discovery locations:
 [Codex](https://learn.chatgpt.com/docs/build-skills),
 [Claude Code](https://code.claude.com/docs/en/skills),
-[Cursor](https://cursor.com/docs/skills), and
-[Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills).
+[Cursor](https://cursor.com/docs/skills),
+[Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills),
+and [OpenCode](https://opencode.ai/docs/skills/).
 Some clients scan several compatible roots. If a client shows duplicate names,
 they may point to the same canonical content; use the catalog path to select
 the intended skill. Avoid installing another personal copy of this library
