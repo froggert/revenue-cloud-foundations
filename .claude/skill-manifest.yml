@@ -72,7 +72,9 @@ api_version_prior_ga: "v67.0"
 # ─── Foundations (this repo) ────────────────────────────────────────────────
 foundations:
   name: rlm-base-dev
-  repo_url: https://github.com/bgaldino/rlm-base-dev
+  # GitHub location after the rename. A fork is accepted when the repository
+  # name matches; only a different name is rejected.
+  repo_url: https://github.com/SalesforceLabs/revenue-cloud-foundations
   branch_active: "main"
   role: build
   maintainer: Brian Galdino
